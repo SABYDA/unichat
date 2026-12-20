@@ -334,10 +334,13 @@
 
   <!-- STUDENT PROFILE -->
 
-  <section class="profile" id="profileCard">
+  
+<section class="profile" id="profileCard">
+
+  <!-- NORMAL PROFILE VIEW -->
+  <div id="profileView">
 
     <div class="avatar-wrap">
-
       <img
         id="profileAvatar"
         class="avatar avatar-image"
@@ -345,9 +348,7 @@
         hidden
       >
 
-      <div id="avatarInitial" class="avatar">
-        U
-      </div>
+      <div id="avatarInitial" class="avatar">U</div>
 
       <button
         type="button"
@@ -355,10 +356,7 @@
         class="avatar-edit"
         aria-label="Change profile picture"
         title="Change profile picture"
-      >
-        ✎
-      </button>
-
+      >✎</button>
     </div>
 
     <input
@@ -367,40 +365,12 @@
       accept="image/jpeg,image/png,image/webp"
       hidden
     >
-<button type="button" id="editProfileButton">
-  <span aria-hidden="true">✎</span> Edit Profile
-</button>
+
+    <button type="button" id="editProfileButton">
+      ✎ Edit Profile
+    </button>
+
     <h2 id="profileUsername">@student</h2>
-<div id="editProfileForm" hidden>
-  <h3>Edit Profile</h3>
-
-  <label for="editFullName">Full name</label>
-  <input id="editFullName" type="text" placeholder="Your full name">
-
-  <label for="editUsername">Username</label>
-  <input id="editUsername" type="text" placeholder="Username">
-
-  <label for="editBio">Bio</label>
-  <textarea id="editBio" placeholder="Tell students about yourself"></textarea>
-
-  <label for="editDepartment">Department</label>
-  <input id="editDepartment" type="text" placeholder="Your department">
-
-  <label for="editLevel">Level</label>
-  <select id="editLevel">
-    <option value="">Select level</option>
-    <option value="100L">100 Level</option>
-    <option value="200L">200 Level</option>
-    <option value="300L">300 Level</option>
-    <option value="400L">400 Level</option>
-    <option value="500L">500 Level</option>
-  </select>
-
-  <p id="editProfileMessage" role="status"></p>
-
-  <button type="button" id="saveProfileButton">Save Changes</button>
-  <button type="button" id="cancelEditButton">Cancel</button>
-</div>
     <p id="profileName" class="muted"></p>
 
     <div class="detail">
@@ -423,7 +393,48 @@
       Log out
     </button>
 
-  </section>
+  </div>
+
+  <!-- EDIT PROFILE VIEW -->
+  <div id="editProfileForm" hidden>
+
+    <h3>Edit Profile</h3>
+
+    <label for="editFullName">Full name</label>
+    <input id="editFullName" type="text" placeholder="Your full name">
+
+    <label for="editUsername">Username</label>
+    <input id="editUsername" type="text" placeholder="Username">
+
+    <label for="editBio">Bio</label>
+    <textarea id="editBio" placeholder="Tell students about yourself"></textarea>
+
+    <label for="editDepartment">Department</label>
+    <input id="editDepartment" type="text" placeholder="Your department">
+
+    <label for="editLevel">Level</label>
+    <select id="editLevel">
+      <option value="">Select level</option>
+      <option value="100L">100 Level</option>
+      <option value="200L">200 Level</option>
+      <option value="300L">300 Level</option>
+      <option value="400L">400 Level</option>
+      <option value="500L">500 Level</option>
+    </select>
+
+    <p id="editProfileMessage" role="status"></p>
+
+    <button type="button" id="saveProfileButton">
+      Save Changes
+    </button>
+
+    <button type="button" id="cancelEditButton">
+      Cancel
+    </button>
+
+  </div>
+
+</section>
 
 </main>
 
@@ -691,6 +702,7 @@
   }
 const editProfileButton = document.getElementById("editProfileButton");
 const editProfileForm = document.getElementById("editProfileForm");
+const profileView = document.getElementById("profileView");
 
 editProfileButton.addEventListener("click", () => {
   document.getElementById("editFullName").value =
@@ -708,11 +720,13 @@ editProfileButton.addEventListener("click", () => {
   document.getElementById("editLevel").value =
     currentProfile.level || "";
 
+  profileView.hidden = true;
   editProfileForm.hidden = false;
 });
 
 document.getElementById("cancelEditButton").addEventListener("click", () => {
   editProfileForm.hidden = true;
+  profileView.hidden = false;
   document.getElementById("editProfileMessage").textContent = "";
 });
 document.getElementById("saveProfileButton").addEventListener("click", async () => {
