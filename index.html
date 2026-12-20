@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile | UniChat</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fb;
+      color: #20283a;
+    }
+
+    header {
+      background: #ffffff;
+      padding: 17px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e8eaf0;
+    }
+
+    .brand {
+      font-size: 23px;
+      font-weight: 800;
+      color: #2457d6;
+    }
+
+    .brand span {
+      color: #20283a;
+    }
+
+    .tagline {
+      font-size: 12px;
+      color: #7c8495;
+      margin-top: 3px;
+    }
+
+    .menu {
+      color: #46516a;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 680px;
+      margin: 35px auto;
+      padding: 0 16px;
+    }
+
+    .page-title {
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+
+    .profile-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 4px 20px rgba(20, 40, 80, 0.05);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 17px;
+    }
+
+    .avatar {
+      width: 85px;
+      height: 85px;
+      border-radius: 50%;
+      background: #e8efff;
+      color: #2457d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      flex-shrink: 0;
+    }
+
+    .username {
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .fullname {
+      color: #747e91;
+      font-size: 14px;
+      margin-bottom: 9px;
+    }
+
+    .matric {
+      display: inline-block;
+      background: #edf2ff;
+      color: #2457d6;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .bio {
+      color: #626d80;
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 23px 0;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid #edf0f5;
+      margin: 20px 0;
+    }
+
+    .details-title {
+      font-size: 15px;
+      margin-bottom: 18px;
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px 15px;
+    }
+
+    .detail-label {
+      color: #8a93a4;
+      font-size: 12px;
+      margin-bottom: 7px;
+    }
+
+    .detail-value {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .edit-btn {
+      width: 100%;
+      border: 1px solid #2457d6;
+      background: white;
+      color: #2457d6;
+      border-radius: 9px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 25px;
+      cursor: pointer;
+    }
+
+    .edit-btn:hover {
+      background: #f0f4ff;
+    }
+
+    .notice {
+      text-align: center;
+      color: #8992a2;
+      font-size: 12px;
+      margin-top: 20px;
+    }
+
+    footer {
+      text-align: center;
+      color: #929bad;
+      font-size: 12px;
+      padding: 25px 10px;
+    }
+
+    @media (max-width: 480px) {
+      main {
+        margin-top: 25px;
+      }
+
+      .profile-card {
+        padding: 20px;
+      }
+
+      .avatar {
+        width: 70px;
+        height: 70px;
+        font-size: 28px;
+      }
+
+      .username {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div>
+      <div class="brand">Uni<span>Chat</span></div>
+      <div class="tagline">Campus Connect</div>
+    </div>
+    <div class="menu">Student Profile</div>
+  </header>
+
+  <main>
+    <h2 class="page-title">My Profile</h2>
+
+    <section class="profile-card">
+
+      <div class="profile-top">
+        <div class="avatar">👤</div>
+
+        <div>
+          <div class="username">@username</div>
+          <div class="fullname">Student Full Name</div>
+          <div class="matric">UC2026000001</div>
+        </div>
+      </div>
+
+      <p class="bio">
+        Welcome to my UniChat profile! This is where you can
+        get to know me and connect with me on campus.
+      </p>
+
+      <hr class="divider">
+
+      <h3 class="details-title">Student Information</h3>
+
+      <div class="details">
+        <div>
+          <div class="detail-label">Department</div>
+          <div class="detail-value">Not added</div>
+        </div>
+
+        <div>
+          <div class="detail-label">Level</div>
+          <div class="detail-value">Not added</div>
+        </div>
+
+        <div>
+          <div class="detail-label">Gender</div>
+          <div class="detail-value">Not added</div>
+        </div>
+
+        <div>
+          <div class="detail-label">Campus</div>
+          <div class="detail-value">UniChat</div>
+        </div>
+      </div>
+
+      <button class="edit-btn" onclick="alert('Profile editing will be added in the next stage.')">
+        Edit Profile
+      </button>
+
+    </section>
+
+    <div class="notice">
+      Your virtual campus. Your community.
+    </div>
+  </main>
+
+  <footer>
+    © 2026 UniChat · Campus Connect
+  </footer>
+
+</body>
+</html>
