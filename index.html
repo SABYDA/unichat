@@ -367,9 +367,40 @@
       accept="image/jpeg,image/png,image/webp"
       hidden
     >
-
+<button type="button" id="editProfileButton">
+  <span aria-hidden="true">✎</span> Edit Profile
+</button>
     <h2 id="profileUsername">@student</h2>
+<div id="editProfileForm" hidden>
+  <h3>Edit Profile</h3>
 
+  <label for="editFullName">Full name</label>
+  <input id="editFullName" type="text" placeholder="Your full name">
+
+  <label for="editUsername">Username</label>
+  <input id="editUsername" type="text" placeholder="Username">
+
+  <label for="editBio">Bio</label>
+  <textarea id="editBio" placeholder="Tell students about yourself"></textarea>
+
+  <label for="editDepartment">Department</label>
+  <input id="editDepartment" type="text" placeholder="Your department">
+
+  <label for="editLevel">Level</label>
+  <select id="editLevel">
+    <option value="">Select level</option>
+    <option value="100L">100 Level</option>
+    <option value="200L">200 Level</option>
+    <option value="300L">300 Level</option>
+    <option value="400L">400 Level</option>
+    <option value="500L">500 Level</option>
+  </select>
+
+  <p id="editProfileMessage" role="status"></p>
+
+  <button type="button" id="saveProfileButton">Save Changes</button>
+  <button type="button" id="cancelEditButton">Cancel</button>
+</div>
     <p id="profileName" class="muted"></p>
 
     <div class="detail">
@@ -618,8 +649,8 @@
       const { data, error } = await client
         .from("profiles")
         .select(
-          "full_name, username, gender, matric_number, avatar_url, avatar_initial"
-        )
+  "full_name, username, gender, matric_number, avatar_url, avatar_initial, bio, department, level, username_changed_at"
+)
         .eq("id", user.id)
         .single();
 
@@ -658,8 +689,95 @@
     }
 
   }
+const editProfileButton = document.getElementById("editProfileButton");
+const editProfileForm = document.getElementById("editProfileForm");
 
+editProfileButton.addEventListener("click", () => {
+  document.getElementById("editFullName").value =
+    currentProfile.full_name || "";
 
+  document.getElementById("editUsername").value =
+    currentProfile.username || "";
+
+  document.getElementById("editBio").value =
+    currentProfile.bio || "";
+
+  document.getElementById("editDepartment").value =
+    currentProfile.department || "";
+
+  document.getElementById("editLevel").value =
+    currentProfile.level || "";
+
+  editProfileForm.hidden = false;
+});
+
+document.getElementById("cancelEditButton").addEventListener("click", () => {
+  editProfileForm.hidden = true;
+  document.getElementById("editProfileMessage").textContent = "";
+});
+document.getElementById("saveProfileButton").addEventListener("click", async () => {
+  const message = document.getElementById("editProfileMessage");
+  const saveButton = document.getElementById("saveProfileButton");
+
+  const full_name = document.getElementById("editFullName").value.trim();
+  const username = document.getElementById("editUsername").value.trim().toLowerCase();
+  const bio = document.getElementById("editBio").value.trim();
+  const department = document.getElementById("editDepartment").value.trim();
+  const level = document.getElementById("editLevel").value;
+
+  if (!full_name || !username) {
+    message.textContent = "Full name and username are required.";
+    return;
+  }
+
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    message.textContent = "Username must be 3–20 characters using letters, numbers or underscores.";
+    return;
+  }
+
+  saveButton.disabled = true;
+  message.textContent = "Saving changes...";
+
+  try {
+    const { data, error } = await client
+      .from("profiles")
+      .update({
+        full_name,
+        username,
+        bio: bio || null,
+        department: department || null,
+        level: level || null
+      })
+      .eq("id", currentUser.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    currentProfile = { ...currentProfile, ...data };
+
+    document.getElementById("profileUsername").textContent = "@" + data.username;
+    document.getElementById("profileName").textContent = data.full_name;
+
+    editProfileForm.hidden = true;
+    message.textContent = "";
+
+    alert("Profile updated successfully!");
+
+  } catch (error) {
+    const errorText = error.message.toLowerCase();
+
+if (errorText.includes("duplicate") || errorText.includes("unique")) {
+  message.textContent = "That username is already taken.";
+} else if (errorText.includes("30 days") || errorText.includes("username")) {
+  message.textContent = error.message;
+} else {
+  message.textContent = "Could not update profile: " + error.message;
+}
+  } finally {
+    saveButton.disabled = false;
+  }
+});
   // AUTOMATIC IMAGE COMPRESSION
 
   async function compressImage(file) {
@@ -796,7 +914,7 @@
 
     try {
 
-      showProfileMessage("Compressing your picture...");
+      showProfileMessage("please wait...");
 
       const compressed = await compressImage(file);
 
