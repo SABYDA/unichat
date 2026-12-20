@@ -208,6 +208,42 @@
     [hidden] {
       display: none !important;
     }
+ .username-field {
+  position: relative;
+  width: 100%;
+}
+
+.username-field input {
+  width: 100%;
+}
+
+.username-moving-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 12px;
+  right: 12px;
+  transform: translateY(-50%);
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  color: #888;
+  font-size: 13px;
+}
+
+.username-moving-placeholder span {
+  display: inline-block;
+  animation: usernameTicker 12s linear infinite;
+}
+
+@keyframes usernameTicker {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-100%); }
+}
+
+.username-field input:not(:placeholder-shown) +
+.username-moving-placeholder {
+  display: none;
+}
   </style>
 </head>
 
@@ -404,11 +440,17 @@
     <input id="editFullName" type="text" placeholder="Your full name">
 
     <label for="editUsername">Username</label>
-    <input
-  id="editUsername"
-  type="text"
-  placeholder="Username (can only be changed once every 30 days)"
->
+    <div class="username-field">
+  <input
+    id="editUsername"
+    type="text"
+    placeholder=" "
+  >
+
+  <div class="username-moving-placeholder">
+    <span>Username can only be changed once every 30 days.</span>
+  </div>
+    </div>
 
     <label for="editBio">Bio</label>
     <textarea id="editBio" placeholder="a small bio about yourself"></textarea>
