@@ -267,5 +267,20 @@
     © 2026 UniChat · Campus Connect
   </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+  const SUPABASE_URL = "https://kixtvlwqthphbfkbqmye.supabase.co";
+
+  const SUPABASE_KEY = "sb_publishable_-n59t6lJEueFAjk_JwW2bQ_KEP0O-Zx";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  console.log("UniChat Supabase connection initialized!");
+</script>
+  
 </body>
 </html>
