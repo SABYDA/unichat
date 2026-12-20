@@ -9,7 +9,9 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -30,7 +32,9 @@
       font-weight: bold;
     }
 
-    .brand span { color: #20283a; }
+    .brand span {
+      color: #20283a;
+    }
 
     .tagline {
       color: #7c8495;
@@ -51,7 +55,9 @@
       box-shadow: 0 4px 20px #1428500d;
     }
 
-    h2 { margin-top: 0; }
+    h2 {
+      margin-top: 0;
+    }
 
     .intro {
       color: #7c8495;
@@ -89,7 +95,10 @@
       cursor: pointer;
     }
 
-    button:disabled { opacity: .6; }
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
 
     .switch {
       text-align: center;
@@ -104,14 +113,25 @@
       cursor: pointer;
     }
 
-    #message {
+    #message, #profileMessage {
       margin-top: 16px;
       font-size: 14px;
       line-height: 1.5;
       overflow-wrap: anywhere;
     }
 
-    .profile { display: none; }
+    .profile {
+      display: none;
+    }
+
+    /* Profile picture */
+
+    .avatar-wrap {
+      position: relative;
+      width: 100px;
+      height: 100px;
+      margin-bottom: 22px;
+    }
 
     .avatar {
       width: 100px;
@@ -123,27 +143,43 @@
       font-size: 40px;
       font-weight: bold;
       color: #2457d6;
-      object-fit: cover;
-      margin-bottom: 12px;
       border: 3px solid #edf2ff;
+      margin: 0;
+      overflow: hidden;
     }
 
-    .avatar-actions {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 22px;
+    .avatar-image {
+      object-fit: cover;
     }
 
-    .avatar-actions button {
-      margin-top: 5px;
-      font-size: 13px;
-      padding: 11px 7px;
+    /* Important: prevents hidden avatars from appearing */
+
+    .avatar[hidden] {
+      display: none !important;
     }
 
-    .remove-button {
-      background: white;
-      color: #c0392b;
-      border: 1px solid #e6caca;
+    /* Pencil icon */
+
+    .avatar-edit {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      margin: 0;
+      border-radius: 50%;
+      border: 2px solid white;
+      background: #2457d6;
+      color: white;
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .avatar-edit:disabled {
+      opacity: .6;
     }
 
     .muted {
@@ -168,6 +204,10 @@
       font-size: 12px;
       padding: 25px;
     }
+
+    [hidden] {
+      display: none !important;
+    }
   </style>
 </head>
 
@@ -180,31 +220,53 @@
 
 <main>
 
+  <!-- REGISTRATION AND LOGIN -->
+
   <section class="card" id="authCard">
 
     <div id="signupForm">
       <h2>Create your student account</h2>
+
       <p class="intro">
         Join UniChat and connect with students on your virtual campus.
       </p>
 
       <form id="register">
+
         <label>Full name</label>
-        <input id="fullName" required maxlength="80"
-          placeholder="Enter your full name">
+        <input
+          id="fullName"
+          required
+          maxlength="80"
+          placeholder="Enter your full name"
+        >
 
         <label>Username</label>
-        <input id="username" required minlength="3" maxlength="20"
+        <input
+          id="username"
+          required
+          minlength="3"
+          maxlength="20"
           pattern="[A-Za-z0-9_]+"
-          placeholder="Choose a username">
+          placeholder="Choose a username"
+        >
 
         <label>Email address</label>
-        <input id="email" type="email" required
-          placeholder="Enter your email">
+        <input
+          id="email"
+          type="email"
+          required
+          placeholder="Enter your email"
+        >
 
         <label>Password</label>
-        <input id="password" type="password" required minlength="8"
-          placeholder="At least 8 characters">
+        <input
+          id="password"
+          type="password"
+          required
+          minlength="8"
+          placeholder="At least 8 characters"
+        >
 
         <label>Gender</label>
         <select id="gender" required>
@@ -216,6 +278,7 @@
         <button id="registerButton" type="submit">
           Create account
         </button>
+
       </form>
 
       <div class="switch">
@@ -224,56 +287,89 @@
       </div>
     </div>
 
+    <!-- LOGIN -->
+
     <div id="loginForm" hidden>
+
       <h2>Welcome back</h2>
-      <p class="intro">Log in to return to your virtual campus.</p>
+
+      <p class="intro">
+        Log in to return to your virtual campus.
+      </p>
 
       <form id="login">
+
         <label>Email address</label>
-        <input id="loginEmail" type="email" required
-          placeholder="Your email">
+        <input
+          id="loginEmail"
+          type="email"
+          required
+          placeholder="Your email"
+        >
 
         <label>Password</label>
-        <input id="loginPassword" type="password" required
-          placeholder="Your password">
+        <input
+          id="loginPassword"
+          type="password"
+          required
+          placeholder="Your password"
+        >
 
-        <button id="loginButton" type="submit">Log in</button>
+        <button id="loginButton" type="submit">
+          Log in
+        </button>
+
       </form>
 
       <div class="switch">
         New to UniChat?
         <a id="showSignup">Create an account</a>
       </div>
+
     </div>
 
     <div id="message" role="status"></div>
+
   </section>
+
+  <!-- STUDENT PROFILE -->
 
   <section class="profile" id="profileCard">
 
-    <img id="profileAvatar" class="avatar"
-      alt="Profile picture" hidden>
+    <div class="avatar-wrap">
 
-    <div id="avatarInitial" class="avatar">U</div>
+      <img
+        id="profileAvatar"
+        class="avatar avatar-image"
+        alt="Profile picture"
+        hidden
+      >
 
-    <div class="avatar-actions">
-      <button type="button" id="chooseAvatar">
-        Change picture
+      <div id="avatarInitial" class="avatar">
+        U
+      </div>
+
+      <button
+        type="button"
+        id="chooseAvatar"
+        class="avatar-edit"
+        aria-label="Change profile picture"
+        title="Change profile picture"
+      >
+        ✎
       </button>
-      <button type="button" id="removeAvatar"
-        class="remove-button">
-        Remove
-      </button>
+
     </div>
 
-    <input type="file" id="avatarFile"
-      accept="image/jpeg,image/png,image/webp" hidden>
-
-    <p class="muted" id="avatarHelp">
-      JPG, PNG or WebP · Maximum 10 MB
-    </p>
+    <input
+      type="file"
+      id="avatarFile"
+      accept="image/jpeg,image/png,image/webp"
+      hidden
+    >
 
     <h2 id="profileUsername">@student</h2>
+
     <p id="profileName" class="muted"></p>
 
     <div class="detail">
@@ -292,14 +388,22 @@
 
     <div id="profileMessage" role="status"></div>
 
-    <button class="logout" id="logoutButton">Log out</button>
+    <button class="logout" id="logoutButton">
+      Log out
+    </button>
+
   </section>
 
 </main>
 
-<footer>© 2026 UniChat · Campus Connect</footer>
+<footer>
+  © 2026 UniChat · Campus Connect
+</footer>
 
 <script>
+
+  // SUPABASE CONNECTION
+
   const SUPABASE_URL =
     "https://kixtvlwqthphbfkbqmye.supabase.co";
 
@@ -328,6 +432,9 @@
     profileMessage.style.color = success ? "#16834b" : "#c0392b";
   }
 
+
+  // SWITCH BETWEEN SIGNUP AND LOGIN
+
   document.getElementById("showLogin").onclick = () => {
     document.getElementById("signupForm").hidden = true;
     document.getElementById("loginForm").hidden = false;
@@ -340,12 +447,18 @@
     showMessage("");
   };
 
+
+  // STUDENT REGISTRATION
+
   document.getElementById("register").onsubmit = async (event) => {
+
     event.preventDefault();
 
     const button = document.getElementById("registerButton");
+
     button.disabled = true;
     button.textContent = "Creating account...";
+
     showMessage("");
 
     const full_name =
@@ -364,17 +477,22 @@
       document.getElementById("gender").value;
 
     try {
+
       const { error } = await client.auth.signUp({
+
         email,
         password,
+
         options: {
           emailRedirectTo: window.location.origin,
+
           data: {
             full_name,
             username,
             gender
           }
         }
+
       });
 
       if (error) throw error;
@@ -387,22 +505,34 @@
       document.getElementById("register").reset();
 
     } catch (error) {
+
       showMessage(error.message);
+
     } finally {
+
       button.disabled = false;
       button.textContent = "Create account";
+
     }
+
   };
 
+
+  // STUDENT LOGIN
+
   document.getElementById("login").onsubmit = async (event) => {
+
     event.preventDefault();
 
     const button = document.getElementById("loginButton");
+
     button.disabled = true;
     button.textContent = "Logging in...";
+
     showMessage("");
 
     try {
+
       const email =
         document.getElementById("loginEmail").value.trim();
 
@@ -419,41 +549,68 @@
       await loadProfile();
 
     } catch (error) {
+
       showMessage(error.message);
+
     } finally {
+
       button.disabled = false;
       button.textContent = "Log in";
+
     }
+
   };
 
+
+  // DISPLAY PROFILE AVATAR
+
   function displayAvatar(profile) {
-    const image = document.getElementById("profileAvatar");
-    const initial = document.getElementById("avatarInitial");
-    const removeButton = document.getElementById("removeAvatar");
+
+    const image =
+      document.getElementById("profileAvatar");
+
+    const initial =
+      document.getElementById("avatarInitial");
 
     if (profile.avatar_url) {
+
       image.src = profile.avatar_url;
+
       image.hidden = false;
       initial.hidden = true;
-      removeButton.hidden = false;
+
     } else {
+
       image.hidden = true;
       image.removeAttribute("src");
+
       initial.hidden = false;
-      initial.textContent = profile.avatar_initial || "U";
-      removeButton.hidden = true;
+
+      initial.textContent =
+        profile.avatar_initial || "U";
+
     }
+
   }
 
+
+  // LOAD STUDENT PROFILE
+
   async function loadProfile() {
+
     if (loadingProfile) return;
+
     loadingProfile = true;
 
     try {
-      const { data: { user }, error: userError } =
-        await client.auth.getUser();
+
+      const {
+        data: { user },
+        error: userError
+      } = await client.auth.getUser();
 
       if (userError) throw userError;
+
       if (!user) return;
 
       currentUser = user;
@@ -471,6 +628,7 @@
       currentProfile = data;
 
       document.getElementById("authCard").style.display = "none";
+
       document.getElementById("profileCard").style.display = "block";
 
       document.getElementById("profileUsername").textContent =
@@ -488,38 +646,63 @@
       displayAvatar(data);
 
     } catch (error) {
-      showMessage("Could not load your profile: " + error.message);
+
+      showMessage(
+        "Could not load your profile: " + error.message
+      );
+
     } finally {
+
       loadingProfile = false;
+
     }
+
   }
 
+
+  // AUTOMATIC IMAGE COMPRESSION
+
   async function compressImage(file) {
+
     const imageURL = URL.createObjectURL(file);
 
     try {
+
       const image = new Image();
 
       await new Promise((resolve, reject) => {
+
         image.onload = resolve;
         image.onerror = reject;
+
         image.src = imageURL;
+
       });
 
       const maxDimension = 1200;
+
       const scale = Math.min(
         1,
         maxDimension / Math.max(image.width, image.height)
       );
 
       const canvas = document.createElement("canvas");
+
       canvas.width = Math.round(image.width * scale);
       canvas.height = Math.round(image.height * scale);
 
       const context = canvas.getContext("2d");
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
-      const compressedFile = await new Promise((resolve, reject) => {
+      context.drawImage(
+        image,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
+
+      const compressed = await new Promise((resolve, reject) => {
+
         canvas.toBlob(
           blob => {
             if (blob) resolve(blob);
@@ -528,30 +711,52 @@
           "image/jpeg",
           0.82
         );
+
       });
 
-      return compressedFile;
+      return compressed;
 
     } finally {
+
       URL.revokeObjectURL(imageURL);
+
     }
+
   }
 
+
+  // EXTRACT STORAGE FILE PATH
+
   function getStoragePath(url) {
+
     const marker = "/storage/v1/object/public/avatars/";
+
     const index = url.indexOf(marker);
 
     if (index === -1) return null;
 
-    return decodeURIComponent(url.slice(index + marker.length));
+    return decodeURIComponent(
+      url.slice(index + marker.length)
+    );
+
   }
 
+
+  // OPEN IMAGE SELECTOR USING PENCIL BUTTON
+
   document.getElementById("chooseAvatar").onclick = () => {
+
     document.getElementById("avatarFile").click();
+
   };
 
+
+  // UPLOAD AND UPDATE PROFILE PICTURE
+
   document.getElementById("avatarFile").onchange = async (event) => {
+
     const file = event.target.files[0];
+
     if (!file || !currentUser || !currentProfile) return;
 
     const allowedTypes = [
@@ -561,28 +766,44 @@
     ];
 
     if (!allowedTypes.includes(file.type)) {
-      showProfileMessage("Please select a JPG, PNG or WebP image.");
+
+      showProfileMessage(
+        "Please select a JPG, PNG or WebP image."
+      );
+
       event.target.value = "";
       return;
+
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      showProfileMessage("Your original image must not exceed 10 MB.");
+
+      showProfileMessage(
+        "Your original image must not exceed 10 MB."
+      );
+
       event.target.value = "";
       return;
+
     }
 
     const button = document.getElementById("chooseAvatar");
+
     button.disabled = true;
-    button.textContent = "Uploading...";
+    button.textContent = "...";
+
+    let uploadedPath = null;
 
     try {
+
       showProfileMessage("Compressing your picture...");
 
       const compressed = await compressImage(file);
 
       const filePath =
         currentUser.id + "/" + Date.now() + ".jpg";
+
+      showProfileMessage("Uploading your picture...");
 
       const { error: uploadError } = await client.storage
         .from("avatars")
@@ -594,6 +815,8 @@
 
       if (uploadError) throw uploadError;
 
+      uploadedPath = filePath;
+
       const { data: publicData } = client.storage
         .from("avatars")
         .getPublicUrl(filePath);
@@ -602,106 +825,100 @@
 
       const { error: updateError } = await client
         .from("profiles")
-        .update({ avatar_url: newURL })
+        .update({
+          avatar_url: newURL
+        })
         .eq("id", currentUser.id);
 
-      if (updateError) {
-        await client.storage.from("avatars").remove([filePath]);
-        throw updateError;
-      }
+      if (updateError) throw updateError;
 
       const oldPath = currentProfile.avatar_url
         ? getStoragePath(currentProfile.avatar_url)
         : null;
 
       currentProfile.avatar_url = newURL;
+
       displayAvatar(currentProfile);
-
-      if (oldPath) {
-        const { error: deleteError } = await client.storage
-          .from("avatars")
-          .remove([oldPath]);
-
-        if (deleteError) {
-          console.error("Old avatar cleanup failed:", deleteError.message);
-        }
-      }
 
       showProfileMessage(
         "Your profile picture has been updated!",
         true
       );
 
-    } catch (error) {
-      showProfileMessage("Upload failed: " + error.message);
-    } finally {
-      button.disabled = false;
-      button.textContent = "Change picture";
-      event.target.value = "";
-    }
-  };
+      // Remove the previous picture after successful replacement.
 
-  document.getElementById("removeAvatar").onclick = async () => {
-    if (!currentUser || !currentProfile?.avatar_url) return;
+      if (oldPath && oldPath !== uploadedPath) {
 
-    const button = document.getElementById("removeAvatar");
-    button.disabled = true;
-    button.textContent = "Removing...";
-
-    try {
-      const oldPath = getStoragePath(currentProfile.avatar_url);
-
-      const { error: updateError } = await client
-        .from("profiles")
-        .update({ avatar_url: null })
-        .eq("id", currentUser.id);
-
-      if (updateError) throw updateError;
-
-      currentProfile.avatar_url = null;
-      displayAvatar(currentProfile);
-
-      if (oldPath) {
         const { error: deleteError } = await client.storage
           .from("avatars")
           .remove([oldPath]);
 
         if (deleteError) {
-          showProfileMessage(
-            "Picture removed from your profile, but the old storage file could not be deleted: " +
+          console.error(
+            "Previous picture cleanup failed:",
             deleteError.message
           );
-          return;
         }
+
+      }
+
+    } catch (error) {
+
+      // Clean up a newly uploaded file if saving the profile failed.
+
+      if (uploadedPath) {
+
+        await client.storage
+          .from("avatars")
+          .remove([uploadedPath]);
+
       }
 
       showProfileMessage(
-        "Your picture has been removed. Your original initial is back.",
-        true
+        "Upload failed: " + error.message
       );
 
-    } catch (error) {
-      showProfileMessage("Could not remove picture: " + error.message);
     } finally {
+
       button.disabled = false;
-      button.textContent = "Remove";
+      button.textContent = "✎";
+
+      event.target.value = "";
+
     }
+
   };
+
+
+  // LOG OUT
 
   document.getElementById("logoutButton").onclick = async () => {
+
     await client.auth.signOut();
+
     location.reload();
+
   };
 
+
+  // RESTORE EXISTING LOGIN SESSION
+
   client.auth.onAuthStateChange((event, session) => {
+
     if (event === "SIGNED_IN" && session) {
       loadProfile();
     }
+
   });
 
   client.auth.getSession().then(({ data }) => {
-    if (data.session) loadProfile();
+
+    if (data.session) {
+      loadProfile();
+    }
+
   });
+
 </script>
 
 </body>
