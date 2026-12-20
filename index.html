@@ -4,283 +4,420 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Profile | UniChat</title>
+  <title>UniChat | Campus Connect</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; }
 
     body {
+      margin: 0;
       font-family: Arial, sans-serif;
       background: #f4f6fb;
       color: #20283a;
     }
 
     header {
-      background: #ffffff;
-      padding: 17px 6%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      background: white;
+      padding: 18px 6%;
       border-bottom: 1px solid #e8eaf0;
     }
 
     .brand {
-      font-size: 23px;
-      font-weight: 800;
       color: #2457d6;
+      font-size: 25px;
+      font-weight: bold;
     }
 
-    .brand span {
-      color: #20283a;
-    }
+    .brand span { color: #20283a; }
 
     .tagline {
-      font-size: 12px;
       color: #7c8495;
-      margin-top: 3px;
-    }
-
-    .menu {
-      color: #46516a;
-      font-size: 14px;
+      font-size: 12px;
+      margin-top: 4px;
     }
 
     main {
-      max-width: 680px;
+      max-width: 440px;
       margin: 35px auto;
       padding: 0 16px;
     }
 
-    .page-title {
-      font-size: 22px;
-      margin-bottom: 18px;
-    }
-
-    .profile-card {
+    .card {
       background: white;
-      border-radius: 16px;
       padding: 25px;
-      box-shadow: 0 4px 20px rgba(20, 40, 80, 0.05);
+      border-radius: 15px;
+      box-shadow: 0 4px 20px #1428500d;
     }
 
-    .profile-top {
-      display: flex;
-      align-items: center;
-      gap: 17px;
-    }
+    h2 { margin-top: 0; }
 
-    .avatar {
-      width: 85px;
-      height: 85px;
-      border-radius: 50%;
-      background: #e8efff;
-      color: #2457d6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 34px;
-      flex-shrink: 0;
-    }
-
-    .username {
-      font-size: 21px;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-
-    .fullname {
-      color: #747e91;
+    .intro {
+      color: #7c8495;
       font-size: 14px;
-      margin-bottom: 9px;
+      line-height: 1.6;
+      margin-bottom: 22px;
     }
 
-    .matric {
-      display: inline-block;
-      background: #edf2ff;
-      color: #2457d6;
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 16px 0 7px;
     }
 
-    .bio {
-      color: #626d80;
-      font-size: 14px;
-      line-height: 1.7;
-      margin: 23px 0;
-    }
-
-    .divider {
-      border: 0;
-      border-top: 1px solid #edf0f5;
-      margin: 20px 0;
-    }
-
-    .details-title {
-      font-size: 15px;
-      margin-bottom: 18px;
-    }
-
-    .details {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 22px 15px;
-    }
-
-    .detail-label {
-      color: #8a93a4;
-      font-size: 12px;
-      margin-bottom: 7px;
-    }
-
-    .detail-value {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .edit-btn {
+    input, select {
       width: 100%;
-      border: 1px solid #2457d6;
-      background: white;
-      color: #2457d6;
-      border-radius: 9px;
       padding: 13px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-top: 25px;
+      border: 1px solid #dce1eb;
+      border-radius: 8px;
+      font-size: 15px;
+      background: white;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      background: #2457d6;
+      color: white;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 20px;
       cursor: pointer;
     }
 
-    .edit-btn:hover {
-      background: #f0f4ff;
+    button:disabled { opacity: .6; }
+
+    .switch {
+      text-align: center;
+      font-size: 14px;
+      margin-top: 20px;
+      color: #657087;
     }
 
-    .notice {
-      text-align: center;
-      color: #8992a2;
-      font-size: 12px;
-      margin-top: 20px;
+    .switch a {
+      color: #2457d6;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #message {
+      margin-top: 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .profile {
+      display: none;
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+    }
+
+    .avatar {
+      width: 75px;
+      height: 75px;
+      border-radius: 50%;
+      background: #e8efff;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      margin-bottom: 15px;
+    }
+
+    .muted {
+      color: #7c8495;
+      font-size: 14px;
+    }
+
+    .detail {
+      padding: 13px 0;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .logout {
+      background: white;
+      color: #2457d6;
+      border: 1px solid #2457d6;
     }
 
     footer {
       text-align: center;
       color: #929bad;
       font-size: 12px;
-      padding: 25px 10px;
-    }
-
-    @media (max-width: 480px) {
-      main {
-        margin-top: 25px;
-      }
-
-      .profile-card {
-        padding: 20px;
-      }
-
-      .avatar {
-        width: 70px;
-        height: 70px;
-        font-size: 28px;
-      }
-
-      .username {
-        font-size: 18px;
-      }
+      padding: 25px;
     }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <div>
-      <div class="brand">Uni<span>Chat</span></div>
-      <div class="tagline">Campus Connect</div>
-    </div>
-    <div class="menu">Student Profile</div>
-  </header>
+<header>
+  <div class="brand">Uni<span>Chat</span></div>
+  <div class="tagline">Campus Connect</div>
+</header>
 
-  <main>
-    <h2 class="page-title">My Profile</h2>
+<main>
 
-    <section class="profile-card">
+  <section class="card" id="authCard">
 
-      <div class="profile-top">
-        <div class="avatar">👤</div>
-
-        <div>
-          <div class="username">@username</div>
-          <div class="fullname">Student Full Name</div>
-          <div class="matric">UC2026000001</div>
-        </div>
-      </div>
-
-      <p class="bio">
-        Welcome to my UniChat profile! This is where you can
-        get to know me and connect with me on campus.
+    <div id="signupForm">
+      <h2>Create your student account</h2>
+      <p class="intro">
+        Join UniChat and connect with students on your virtual campus.
       </p>
 
-      <hr class="divider">
+      <form id="register">
+        <label>Full name</label>
+        <input id="fullName" required maxlength="80"
+          placeholder="Enter your full name">
 
-      <h3 class="details-title">Student Information</h3>
+        <label>Username</label>
+        <input id="username" required minlength="3" maxlength="20"
+          pattern="[A-Za-z0-9_]+"
+          placeholder="Choose a username">
 
-      <div class="details">
-        <div>
-          <div class="detail-label">Department</div>
-          <div class="detail-value">Not added</div>
-        </div>
+        <label>Email address</label>
+        <input id="email" type="email" required
+          placeholder="Enter your email">
 
-        <div>
-          <div class="detail-label">Level</div>
-          <div class="detail-value">Not added</div>
-        </div>
+        <label>Password</label>
+        <input id="password" type="password" required minlength="8"
+          placeholder="At least 8 characters">
 
-        <div>
-          <div class="detail-label">Gender</div>
-          <div class="detail-value">Not added</div>
-        </div>
+        <label>Gender</label>
+        <select id="gender" required>
+          <option value="">Select gender</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
 
-        <div>
-          <div class="detail-label">Campus</div>
-          <div class="detail-value">UniChat</div>
-        </div>
+        <button id="registerButton" type="submit">
+          Create account
+        </button>
+      </form>
+
+      <div class="switch">
+        Already registered?
+        <a id="showLogin">Log in</a>
       </div>
-
-      <button class="edit-btn" onclick="alert('Profile editing will be added in the next stage.')">
-        Edit Profile
-      </button>
-
-    </section>
-
-    <div class="notice">
-      Your virtual campus. Your community.
     </div>
-  </main>
 
-  <footer>
-    © 2026 UniChat · Campus Connect
-  </footer>
+    <div id="loginForm" hidden>
+      <h2>Welcome back</h2>
+      <p class="intro">Log in to return to your virtual campus.</p>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <form id="login">
+        <label>Email address</label>
+        <input id="loginEmail" type="email" required
+          placeholder="Your email">
+
+        <label>Password</label>
+        <input id="loginPassword" type="password" required
+          placeholder="Your password">
+
+        <button id="loginButton" type="submit">Log in</button>
+      </form>
+
+      <div class="switch">
+        New to UniChat?
+        <a id="showSignup">Create an account</a>
+      </div>
+    </div>
+
+    <div id="message" role="status"></div>
+  </section>
+
+  <section class="profile" id="profileCard">
+    <div class="avatar">👤</div>
+    <h2 id="profileUsername">@student</h2>
+    <p id="profileName" class="muted"></p>
+
+    <div class="detail">
+      <span class="muted">Matriculation number</span>
+      <p id="matricNumber"></p>
+    </div>
+
+    <div class="detail">
+      <span class="muted">Gender</span>
+      <p id="profileGender"></p>
+    </div>
+
+    <p class="muted">
+      Welcome to UniChat! Your student profile is ready.
+    </p>
+
+    <button class="logout" id="logoutButton">Log out</button>
+  </section>
+
+</main>
+
+<footer>© 2026 UniChat · Campus Connect</footer>
 
 <script>
-  const SUPABASE_URL = "https://kixtvlwqthphbfkbqmye.supabase.co";
+  const SUPABASE_URL =
+    "https://kixtvlwqthphbfkbqmye.supabase.co";
 
-  const SUPABASE_KEY = "sb_publishable_-n59t6lJEueFAjk_JwW2bQ_KEP0O-Zx";
+  const SUPABASE_KEY =
+    "sb_publishable_-n59t6lJEueFAjk_JwW2bQ_KEP0O-Zx";
 
-  const supabaseClient = window.supabase.createClient(
+  const client = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
   );
 
-  console.log("UniChat Supabase connection initialized!");
+  const message = document.getElementById("message");
+
+  function showMessage(text, success = false) {
+    message.textContent = text;
+    message.style.color = success ? "#16834b" : "#c0392b";
+  }
+
+  document.getElementById("showLogin").onclick = () => {
+    document.getElementById("signupForm").hidden = true;
+    document.getElementById("loginForm").hidden = false;
+    showMessage("");
+  };
+
+  document.getElementById("showSignup").onclick = () => {
+    document.getElementById("loginForm").hidden = true;
+    document.getElementById("signupForm").hidden = false;
+    showMessage("");
+  };
+
+  document.getElementById("register").onsubmit = async (event) => {
+    event.preventDefault();
+
+    const button = document.getElementById("registerButton");
+    button.disabled = true;
+    button.textContent = "Creating account...";
+    showMessage("");
+
+    const full_name =
+      document.getElementById("fullName").value.trim();
+
+    const username =
+      document.getElementById("username").value.trim().toLowerCase();
+
+    const email =
+      document.getElementById("email").value.trim();
+
+    const password =
+      document.getElementById("password").value;
+
+    const gender =
+      document.getElementById("gender").value;
+
+    const { data, error } = await client.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: {
+          full_name,
+          username,
+          gender
+        }
+      }
+    });
+
+    button.disabled = false;
+    button.textContent = "Create account";
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    showMessage(
+      "Registration submitted! Check your email and tap the confirmation link before logging in.",
+      true
+    );
+
+    document.getElementById("register").reset();
+  };
+
+  document.getElementById("login").onsubmit = async (event) => {
+    event.preventDefault();
+
+    const button = document.getElementById("loginButton");
+    button.disabled = true;
+    button.textContent = "Logging in...";
+    showMessage("");
+
+    const email =
+      document.getElementById("loginEmail").value.trim();
+
+    const password =
+      document.getElementById("loginPassword").value;
+
+    const { error } = await client.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    button.disabled = false;
+    button.textContent = "Log in";
+
+    if (error) {
+      showMessage(error.message);
+      return;
+    }
+
+    await loadProfile();
+  };
+
+  async function loadProfile() {
+    const { data: { user } } = await client.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await client
+      .from("profiles")
+      .select("full_name, username, gender, matric_number")
+      .eq("id", user.id)
+      .single();
+
+    if (error) {
+      showMessage("Could not load your profile: " + error.message);
+      return;
+    }
+
+    document.getElementById("authCard").style.display = "none";
+    document.getElementById("profileCard").style.display = "block";
+
+    document.getElementById("profileUsername").textContent =
+      "@" + data.username;
+
+    document.getElementById("profileName").textContent =
+      data.full_name;
+
+    document.getElementById("matricNumber").textContent =
+      data.matric_number;
+
+    document.getElementById("profileGender").textContent =
+      data.gender;
+  }
+
+  document.getElementById("logoutButton").onclick = async () => {
+    await client.auth.signOut();
+    location.reload();
+  };
+
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session) {
+      loadProfile();
+    }
+  });
+
+  client.auth.getSession().then(({ data }) => {
+    if (data.session) loadProfile();
+  });
 </script>
-  
+
 </body>
 </html>
