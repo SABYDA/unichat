@@ -257,7 +257,7 @@
     box-shadow: 0 0 12px #168bff, 0 0 28px #168bff, 0 0 40px #168bff;
   }
 }
-/* UniChat moving profile ring */
+/* UniChat slow moving profile ring */
 .avatar-wrap {
   position: relative;
   isolation: isolate;
@@ -272,11 +272,10 @@
 
   background: conic-gradient(
     from 0deg,
-    transparent 0deg,
-    transparent 275deg,
-    #168bff 315deg,
-    #00eaff 340deg,
-    #168bff 355deg,
+    #168bff 0deg,
+    #00eaff 100deg,
+    #168bff 250deg,
+    transparent 288deg,
     transparent 360deg
   );
 
@@ -292,7 +291,7 @@
 
 .avatar-wrap.glow-active::after {
   opacity: 1;
-  animation: movingProfileRing 2s linear infinite;
+  animation: movingProfileRing 8s linear infinite;
 }
 
 @keyframes movingProfileRing {
@@ -300,7 +299,7 @@
     transform: rotate(360deg);
   }
 }
-    
+
 /* Glow setting */
 .glow-setting {
   display: flex;
