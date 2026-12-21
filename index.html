@@ -244,6 +244,29 @@
 .username-moving-placeholder {
   display: none;
 }
+/* Profile glow animation */
+.avatar-wrap.glow-active .avatar {
+  animation: profileGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes profileGlow {
+  0%, 100% {
+    box-shadow: 0 0 5px #168bff, 0 0 12px #168bff;
+  }
+  50% {
+    box-shadow: 0 0 12px #168bff, 0 0 28px #168bff, 0 0 40px #168bff;
+  }
+}
+
+/* Glow setting */
+.glow-setting {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+  font-size: 14px;
+}
   </style>
 </head>
 
@@ -376,6 +399,11 @@
   <!-- NORMAL PROFILE VIEW -->
   <div id="profileView">
 
+    <div class="glow-setting">
+  <label for="glowToggle">Profile Glow</label>
+  <input type="checkbox" id="glowToggle" checked>
+  <span id="glowStatus">ON</span>
+    </div>
     <div class="avatar-wrap">
       <img
         id="profileAvatar"
@@ -654,34 +682,58 @@
 
   function displayAvatar(profile) {
 
-    const image =
-      document.getElementById("profileAvatar");
+  const image = document.getElementById("profileAvatar");
+  const initial = document.getElementById("avatarInitial");
 
-    const initial =
-      document.getElementById("avatarInitial");
-
-    if (profile.avatar_url) {
-
-      image.src = profile.avatar_url;
-
-      image.hidden = false;
-      initial.hidden = true;
-
-    } else {
-
-      image.hidden = true;
-      image.removeAttribute("src");
-
-      initial.hidden = false;
-
-      initial.textContent =
-        profile.avatar_initial || "U";
-
-    }
-
+  if (profile.avatar_url) {
+    image.src = profile.avatar_url;
+    image.hidden = false;
+    initial.hidden = true;
+  } else {
+    image.hidden = true;
+    image.removeAttribute("src");
+    initial.hidden = false;
+    initial.textContent = profile.avatar_initial || "U";
   }
 
+  const glowToggle = document.getElementById("glowToggle");
+  const glowStatus = document.getElementById("glowStatus");
+  const avatarWrap = document.querySelector(".avatar-wrap");
 
+  const glowEnabled = profile.glow_enabled !== false;
+
+  glowToggle.checked = glowEnabled;
+  avatarWrap.classList.toggle("glow-active", glowEnabled);
+  glowStatus.textContent = glowEnabled ? "ON" : "OFF";
+  }
+  const glowToggle = document.getElementById("glowToggle");
+const glowStatus = document.getElementById("glowStatus");
+
+glowToggle.addEventListener("change", async () => {
+  const enabled = glowToggle.checked;
+
+  glowStatus.textContent = enabled ? "ON" : "OFF";
+
+  document.querySelector(".avatar-wrap")
+    .classList.toggle("glow-active", enabled);
+
+  const { error } = await client
+    .from("profiles")
+    .update({ glow_enabled: enabled })
+    .eq("id", currentUser.id);
+
+  if (error) {
+    glowToggle.checked = !enabled;
+    glowStatus.textContent = !enabled ? "ON" : "OFF";
+
+    document.querySelector(".avatar-wrap")
+      .classList.toggle("glow-active", !enabled);
+
+    alert("Could not save glow preference: " + error.message);
+  } else {
+    currentProfile.glow_enabled = enabled;
+  }
+});
   // LOAD STUDENT PROFILE
 
   async function loadProfile() {
@@ -706,7 +758,7 @@
       const { data, error } = await client
         .from("profiles")
         .select(
-  "full_name, username, gender, matric_number, avatar_url, avatar_initial, bio, department, level, username_changed_at"
+  "full_name, username, gender, matric_number, avatar_url, avatar_initial, bio, department, level, username_changed_at, glow_enabled"
 )
         .eq("id", user.id)
         .single();
